@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/bottrall/rbs-inline-syntax/compare/v0.1.2...v0.2.0) (2026-12-09)
+
+
+### Features
+
+* add an extension icon for the Marketplace and Open VSX ([#28](https://github.com/bottrall/rbs-inline-syntax/issues/28)) ([dd72072](https://github.com/bottrall/rbs-inline-syntax/commit/dd72072e4f4cd96d400b6ef490798cedbcadf284))
+
 ## [0.1.2](https://github.com/bottrall/rbs-inline-syntax/compare/v0.1.1...v0.1.2) (2026-11-14)
 
 

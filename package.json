@@ -1,7 +1,7 @@
 {
   "name": "rbs-inline-syntax",
   "displayName": "rbs-inline Syntax",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Highlights rbs-inline `# @rbs` and `# @dynamic` annotations in Ruby comments.",
   "categories": [
     "Programming Languages"
