@@ -186,7 +186,7 @@ importers:
   .:
     devDependencies:
       '@bottrall/oxlint-config':
-        specifier: ^0.2.0
+        specifier: ^0.2.1
         version: 0.2.1(oxfmt@0.83.0)(oxlint@1.98.0)
       '@vitest/coverage-v8':
         specifier: ^5.1.0
@@ -201,7 +201,7 @@ importers:
         specifier: ^0.83.0
         version: 0.83.0
       oxlint:
-        specifier: ^1.93.0
+        specifier: ^1.96.0
         version: 1.98.0
       vitest:
         specifier: ^5.1.0
