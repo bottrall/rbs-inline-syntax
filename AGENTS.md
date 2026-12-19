@@ -22,7 +22,7 @@ Don't edit AGENTS.md unless the task asks for it. Its shared sections come from 
 - `syntaxes/rbs-inline.injection.json` is the extension: a TextMate grammar that `package.json`'s `contributes.grammars` injects into `source.ruby`. It only adds scopes, so it works alongside Ruby LSP. There is no JavaScript to ship.
 - Type tokens use the same scopes as Ruby LSP's `#:` signature highlighting (`*.rbs`), so both annotation styles look alike. Reuse those scopes rather than inventing new ones.
 - `test/grammar.test.js` tokenizes Ruby with `vscode-textmate` against Ruby LSP's own grammars. Every grammar change gets a test there.
-- `test/ruby-lsp.js` pins the Ruby LSP release those grammars come from (`rubyLspVersion`), downloads them once into `node_modules/.cache/`, and hands the directory to the tests. Renovate bumps the pin through the custom manager in `renovate.json`.
+- `test/ruby-lsp.js` pins the Ruby LSP release those grammars come from (`rubyLspVersion`), downloads them once into `node_modules/.cache/`, and hands the directory to the tests. Its download and cache take `fetch` and the file system as parameters, so `test/ruby-lsp.test.js` drives them with fakes. Renovate bumps the pin through the custom manager in `renovate.json`.
 - `.vscodeignore` decides what goes into the `.vsix`: add every new development-only file to it.
 
 ## Releasing
@@ -34,7 +34,7 @@ release-please opens a release PR from the Conventional Commit PR titles on `mai
 Deliberate, because the extension ships a JSON grammar and no code:
 
 - **Tests live in `test/`**, not beside the source: the source is `syntaxes/rbs-inline.injection.json`, which has no module for a test to sit beside.
-- **Coverage thresholds have nothing to measure.** `vitest.config.js` keeps blueprint's per-file thresholds for JavaScript outside `test/`, and there is none, so they pass vacuously until some is added.
+- **Coverage measures every `.js` file**, not a `src/` folder. vitest leaves out test files and its own config, which leaves `test/ruby-lsp.js`, held to blueprint's per-file thresholds (100% of branches) by `test/ruby-lsp.test.js`.
 - **Plain JavaScript, no TypeScript**, so no `tsconfig.json` and no `bin/typecheck`.
 - **No `bin/build`.** The shared script builds Vite bundles only; the `.vsix` is packaged by `pnpm exec vsce package` in `release.yml`'s `package` job.
 - **`renovate.json` adds a custom manager** for the Ruby LSP pin in `test/ruby-lsp.js`, which no shared manager reads.
