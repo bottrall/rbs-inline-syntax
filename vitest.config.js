@@ -8,9 +8,9 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text"],
       include: ["**/*.{js,mjs,cjs}"],
-      exclude: ["test/**", "vitest.config.js"],
       thresholds: {
         perFile: true,
+        branches: 100,
         functions: 100,
         statements: 75,
       },

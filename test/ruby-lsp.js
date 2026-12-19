@@ -6,30 +6,35 @@ const rubyLspVersion = "0.10.8";
 
 const grammarNames = ["ruby.cson.json", "rbs.injection.json"];
 
-function grammarUrl(name) {
-  return `https://raw.githubusercontent.com/Shopify/ruby-lsp/vscode-ruby-lsp-v${rubyLspVersion}/vscode/grammars/${name}`;
+function grammarUrl(version, name) {
+  return `https://raw.githubusercontent.com/Shopify/ruby-lsp/vscode-ruby-lsp-v${version}/vscode/grammars/${name}`;
 }
 
-async function download(name) {
-  const response = await fetch(grammarUrl(name));
+async function download(fetchUrl, version, name) {
+  const url = grammarUrl(version, name);
+  const response = await fetchUrl(url);
   if (!response.ok) {
-    throw new Error(`${grammarUrl(name)}: ${response.status} ${response.statusText}`);
+    throw new Error(`${url}: ${response.status} ${response.statusText}`);
   }
   return { name, body: await response.text() };
 }
 
-export default async function provideCachedRubyLspGrammars(project) {
-  const dir = join(
-    import.meta.dirname,
-    "..",
-    "node_modules",
-    ".cache",
-    `ruby-lsp-${rubyLspVersion}`,
-  );
-  if (!grammarNames.every((name) => existsSync(join(dir, name)))) {
-    const grammars = await Promise.all(grammarNames.map((name) => download(name)));
-    await mkdir(dir, { recursive: true });
-    await Promise.all(grammars.map(({ name, body }) => writeFile(join(dir, name), body)));
+export async function cacheRubyLspGrammars({ version, dir, fetchUrl, files }) {
+  if (grammarNames.every((name) => files.exists(join(dir, name)))) {
+    return dir;
   }
+  const grammars = await Promise.all(grammarNames.map((name) => download(fetchUrl, version, name)));
+  await files.mkdir(dir, { recursive: true });
+  await Promise.all(grammars.map(({ name, body }) => files.writeFile(join(dir, name), body)));
+  return dir;
+}
+
+export default async function provideCachedRubyLspGrammars(project) {
+  const dir = await cacheRubyLspGrammars({
+    version: rubyLspVersion,
+    dir: join(import.meta.dirname, "..", "node_modules", ".cache", `ruby-lsp-${rubyLspVersion}`),
+    fetchUrl: fetch,
+    files: { exists: existsSync, mkdir, writeFile },
+  });
   project.provide("rubyLspGrammars", dir);
 }
