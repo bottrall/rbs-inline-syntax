@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// Renovate bumps this through the custom manager in renovate.json.
 const rubyLspVersion = "0.10.8";
 
 const grammarNames = ["ruby.cson.json", "rbs.injection.json"];
@@ -19,11 +18,7 @@ async function download(name) {
   return { name, body: await response.text() };
 }
 
-/**
- * Downloads the pinned Ruby LSP release's grammars once, so every run, local
- * or CI, tokenizes against the same base grammar and `#:` injection.
- */
-export default async function setup(project) {
+export default async function provideCachedRubyLspGrammars(project) {
   const dir = join(
     import.meta.dirname,
     "..",
