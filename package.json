@@ -14,7 +14,7 @@
   "publisher": "bottrall",
   "type": "module",
   "devDependencies": {
-    "@bottrall/oxlint-config": "^0.2.1",
+    "@bottrall/oxlint-config": "^0.3.0",
     "@vitest/coverage-v8": "^5.1.0",
     "@vscode/vsce": "^4.1.1",
     "ovsx": "^1.4.0",
