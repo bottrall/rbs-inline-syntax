@@ -21,21 +21,13 @@ Everything runs through its `bin/` script, never a tool directly (`pnpm`, `vites
 - `test/grammar.test.js` tokenizes Ruby with `vscode-textmate` against Ruby LSP's own grammars. Every grammar change gets a test there.
 - `test/ruby-lsp.js` pins the Ruby LSP release those grammars come from (`rubyLspVersion`), downloads them once into `node_modules/.cache/`, and hands the directory to the tests. Its download and cache take `fetch` and the file system as parameters, so `test/ruby-lsp.test.js` drives them with fakes. Renovate bumps the pin through the custom manager in `renovate.json`.
 - `.vscodeignore` decides what goes into the `.vsix`: add every new development-only file to it.
+- The repo is plain JavaScript, with no TypeScript, so there's no `tsconfig.json` and no `bin/typecheck`.
+- Tests live in `test/`, since the source is `syntaxes/rbs-inline.injection.json`, which has no module for a test to sit beside. Coverage measures every `.js` file: vitest leaves out test files and its own config, which leaves `test/ruby-lsp.js`, held to 100% of branches per file by `test/ruby-lsp.test.js`.
+- `pnpm-workspace.yaml` denies `@vscode/vsce-sign`'s install script (`allowBuilds`): it only installs the signing binary for `vsce --signTool`, which isn't used.
 
 ## Releasing
 
 release-please opens a release PR from the Conventional Commit PR titles on `main`; merging it tags the release. `.github/workflows/release.yml` then packages the `.vsix` with the locked `vsce` in an unprivileged job, publishes that file to the VS Code Marketplace and Open VSX from the `release` environment (OIDC trusted publishing, no stored tokens), and attaches it to the GitHub release. The trusted publishers are tied to the file name `release.yml` and the `release` environment, so never rename either. Never edit the version or `CHANGELOG.md` by hand (`oxfmt` ignores it).
-
-## Differences from blueprint
-
-Deliberate, because the extension ships a JSON grammar and no code:
-
-- **Tests live in `test/`**, not beside the source: the source is `syntaxes/rbs-inline.injection.json`, which has no module for a test to sit beside.
-- **Coverage measures every `.js` file**, not a `src/` folder. vitest leaves out test files and its own config, which leaves `test/ruby-lsp.js`, held to blueprint's per-file thresholds (100% of branches) by `test/ruby-lsp.test.js`.
-- **Plain JavaScript, no TypeScript**, so no `tsconfig.json` and no `bin/typecheck`.
-- **No `bin/build`.** The reference script builds Vite bundles only; the `.vsix` is packaged by `pnpm exec vsce package` in `release.yml`'s `package` job.
-- **`renovate.json` adds a custom manager** for the Ruby LSP pin in `test/ruby-lsp.js`, which no shared manager reads.
-- **`pnpm-workspace.yaml` denies `@vscode/vsce-sign`'s install script** (`allowBuilds`): it only installs the signing binary for `vsce --signTool`, which isn't used.
 
 ## Code style
 
@@ -44,7 +36,7 @@ Deliberate, because the extension ships a JSON grammar and no code:
 - Write pure functions where possible; isolate side effects (I/O, DB, network) behind clear boundaries.
 - Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions.
 - Don't use thrown exceptions for control flow: return an explicit result type, or follow the pattern this repo already uses. Reserve `throw` for truly exceptional circumstances: programmer errors, unrecoverable state, framework-level boundaries.
-- Fit the code to the rule. When a lint rule fails, restructure the code until it passes. A config exemption is only for code the rule is genuinely wrong about: keep it narrow and rare, and put a comment beside it saying why. If a rule is wrong for every repo, stop and ask: it gets fixed in blueprint.
+- Fit the code to the rule. When a lint rule fails, restructure the code until it passes. A config exemption is only for code the rule is genuinely wrong about: keep it narrow and rare, and put a comment beside it saying why.
 
 ### Dependency injection
 
