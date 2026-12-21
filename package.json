@@ -14,11 +14,11 @@
   "publisher": "bottrall",
   "type": "module",
   "devDependencies": {
-    "@bottrall/oxlint-config": "^0.3.1",
+    "@bottrall/oxlint-config": "^0.4.0",
     "@vitest/coverage-v8": "^5.1.0",
     "@vscode/vsce": "^4.1.1",
     "ovsx": "^1.4.0",
-    "oxfmt": "^0.82.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.96.0",
     "vitest": "^5.1.0",
     "vscode-oniguruma": "^2.0.1",
