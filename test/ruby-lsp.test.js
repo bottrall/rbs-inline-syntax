@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import path from "node:path";
 
 import { describe, expect, inject, it } from "vitest";
 
@@ -33,20 +33,20 @@ function fakeFiles(existing = []) {
   const made = [];
   const written = [];
   const files = {
-    exists: (path) => existing.includes(path),
-    mkdir: (path, options) => {
-      made.push([path, options]);
+    exists: (file) => existing.includes(file),
+    mkdir: (directory, options) => {
+      made.push([directory, options]);
       return Promise.resolve();
     },
-    writeFile: (path, body) => {
-      written.push([path, body]);
+    writeFile: (file, body) => {
+      written.push([file, body]);
       return Promise.resolve();
     },
   };
   return { files, made, written };
 }
 
-const cachedPaths = [join(dir, "ruby.cson.json"), join(dir, "rbs.injection.json")];
+const cachedPaths = [path.join(dir, "ruby.cson.json"), path.join(dir, "rbs.injection.json")];
 
 function cache({ fetchUrl = fakeFetch().fetchUrl, files = fakeFiles().files } = {}) {
   return cacheRubyLspGrammars({ version: "1.2.3", dir, fetchUrl, files });

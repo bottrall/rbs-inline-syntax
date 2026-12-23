@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import path from "node:path";
 
 const rubyLspVersion = "0.10.8";
 
@@ -20,19 +20,25 @@ async function download(fetchUrl, version, name) {
 }
 
 export async function cacheRubyLspGrammars({ version, dir, fetchUrl, files }) {
-  if (grammarNames.every((name) => files.exists(join(dir, name)))) {
+  if (grammarNames.every((name) => files.exists(path.join(dir, name)))) {
     return dir;
   }
   const grammars = await Promise.all(grammarNames.map((name) => download(fetchUrl, version, name)));
   await files.mkdir(dir, { recursive: true });
-  await Promise.all(grammars.map(({ name, body }) => files.writeFile(join(dir, name), body)));
+  await Promise.all(grammars.map(({ name, body }) => files.writeFile(path.join(dir, name), body)));
   return dir;
 }
 
 export default async function provideCachedRubyLspGrammars(project) {
   const dir = await cacheRubyLspGrammars({
     version: rubyLspVersion,
-    dir: join(import.meta.dirname, "..", "node_modules", ".cache", `ruby-lsp-${rubyLspVersion}`),
+    dir: path.join(
+      import.meta.dirname,
+      "..",
+      "node_modules",
+      ".cache",
+      `ruby-lsp-${rubyLspVersion}`,
+    ),
     fetchUrl: fetch,
     files: { exists: existsSync, mkdir, writeFile },
   });
