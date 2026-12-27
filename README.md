@@ -9,6 +9,8 @@ Highlights [rbs-inline](https://github.com/soutaro/rbs-inline) doc-style annotat
 # @rbs @mutex: Thread::Mutex
 # @rbs return: Hash[Symbol, untyped]
 # @rbs module-self Riffer::Rig::Runtime
+# @rbs!
+#   type id = String | Integer
 # @dynamic url, chain, sdk
 ```
 

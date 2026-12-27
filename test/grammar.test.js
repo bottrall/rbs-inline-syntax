@@ -157,7 +157,9 @@ describe("@rbs parameters", () => {
   it("scopes an optional block parameter", () => {
     assertScope("# @rbs &?block: () -> void", "&?block", "variable.parameter.function.rbs");
   });
+});
 
+describe("@rbs variables", () => {
   it("scopes an instance variable", () => {
     assertScope("# @rbs @mutex: Thread::Mutex", "@mutex", "variable.other.readwrite.instance.rbs");
   });
@@ -166,6 +168,14 @@ describe("@rbs parameters", () => {
     assertScope(
       "# @rbs self.@extensions: Hash[String, Integer]",
       "self.@extensions",
+      "variable.other.readwrite.instance.rbs",
+    );
+  });
+
+  it("scopes a class variable", () => {
+    assertScope(
+      "# @rbs!\n#   @@count: Integer",
+      "@@count",
       "variable.other.readwrite.instance.rbs",
     );
   });
@@ -228,6 +238,120 @@ describe("@rbs types", () => {
       "url",
       "constant.other.symbol.hashkey.parameter.function.rbs",
     );
+  });
+});
+
+describe("@rbs! blocks", () => {
+  it("ends at a comment starting in another column", () => {
+    refuteScopeAnywhere("# @rbs!\n  #   type id = String", "variable.other.constant.rbs");
+  });
+
+  it("ends at a line of code", () => {
+    refuteScope("# @rbs!\n#   type id = String\n  Foo", "Foo", "meta.annotation.rbs-inline");
+  });
+
+  it("ends at a line indented no deeper than @rbs!", () => {
+    refuteScope(
+      "# @rbs!\n#   type id = String\n# Integer",
+      " Integer",
+      "meta.annotation.rbs-inline",
+    );
+  });
+
+  it("ends at the next annotation", () => {
+    assertScope(
+      "# @rbs!\n#   type id = String\n# @rbs skip",
+      "skip",
+      "keyword.other.directive.rbs",
+    );
+  });
+
+  it("scopes the @rbs! keyword", () => {
+    assertScope("# @rbs!", "@rbs!", "storage.type.annotation.rbs");
+  });
+
+  it("scopes RBS on the @rbs! line", () => {
+    assertScope("# @rbs! type id = String", "type", "keyword.other.directive.rbs");
+  });
+
+  it("scopes RBS on the lines below", () => {
+    assertScope(
+      "  # @rbs!\n  #   type signed_in = Household::Entities::User",
+      "User",
+      "variable.other.constant.rbs",
+    );
+  });
+
+  it("scopes RBS after an empty comment line", () => {
+    assertScope(
+      "# @rbs!\n#   type id = String\n#\n#   type code = Integer",
+      "Integer",
+      "variable.other.constant.rbs",
+    );
+  });
+
+  it("leaves the lines below out of the plain comment scope", () => {
+    refuteScope("# @rbs!\n#   type id = String", "String", "comment.line.number-sign.ruby");
+  });
+
+  it("scopes a comment inside the RBS", () => {
+    assertScope(
+      "# @rbs!\n#   # The user's String\n#   type id = String",
+      "# The user's String",
+      "comment.line.number-sign.rbs",
+    );
+  });
+
+  it("scopes a parameter named like a declaration keyword as a parameter", () => {
+    assertScope(
+      "# @rbs!\n#   def id: (String end) -> void",
+      "end",
+      "variable.parameter.function.rbs",
+    );
+  });
+
+  it("scopes a record key starting with a declaration keyword as a key", () => {
+    assertScope(
+      "# @rbs!\n#   type event = {\n#     type_name: Integer\n#   }",
+      "type_name",
+      "constant.other.symbol.hashkey.parameter.function.rbs",
+    );
+  });
+
+  it("scopes a record key named like a declaration keyword as a key", () => {
+    assertScope(
+      "# @rbs!\n#   type event = {\n#     end: Integer\n#   }",
+      "end",
+      "constant.other.symbol.hashkey.parameter.function.rbs",
+    );
+  });
+
+  it("scopes a declaration keyword", () => {
+    assertScope("# @rbs!\n#   type id = String", "type", "keyword.other.directive.rbs");
+  });
+
+  it("scopes a visibility modifier before a declaration", () => {
+    assertScope(
+      "# @rbs!\n#   private def id: () -> String",
+      "private",
+      "keyword.other.directive.rbs",
+    );
+  });
+
+  it("scopes a declaration keyword after a visibility modifier", () => {
+    assertScope("# @rbs!\n#   private def id: () -> String", "def", "keyword.other.directive.rbs");
+  });
+
+  it("scopes a method name", () => {
+    assertScope(
+      "# @rbs!\n#   def self.valid?: () -> bool",
+      "self.valid?",
+      "entity.name.function.rbs",
+    );
+  });
+
+  it("scopes an instance variable", () => {
+    assertScope("# @rbs!\n#   @id: String", "@id", "variable.other.readwrite.instance.rbs");
   });
 });
 
