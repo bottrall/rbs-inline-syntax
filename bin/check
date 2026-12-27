@@ -2,5 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-bin/lint --fix
-bin/test
+status=0
+bin/lint --fix || status=1
+bin/test || status=1
+exit "$status"

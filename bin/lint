@@ -11,7 +11,7 @@ else
   pnpm exec oxlint "$@" || status=1
   pnpm exec oxfmt --check "$@" || status=1
 fi
-if git grep -n -E '(//|/\*) *(oxlint|eslint)-disable' -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs'; then
+if git grep --untracked -n -E '(//|/\*) *(oxlint|eslint)-disable' -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs'; then
   echo "bin/lint: a lint rule can't be switched off with a comment" >&2
   status=1
 fi
