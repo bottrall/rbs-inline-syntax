@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/bottrall/rbs-inline-syntax/compare/v0.2.0...v0.3.0) (2026-12-27)
+
+
+### Features
+
+* highlight RBS inside [@rbs](https://github.com/rbs)! blocks ([#44](https://github.com/bottrall/rbs-inline-syntax/issues/44)) ([87e631e](https://github.com/bottrall/rbs-inline-syntax/commit/87e631ef5a85873166e237f0c977de847d9cff53))
+
 ## [0.2.0](https://github.com/bottrall/rbs-inline-syntax/compare/v0.1.2...v0.2.0) (2026-12-09)
 
 
