@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import path from "node:path";
 
 import { describe, expect, inject, it } from "vitest";
 import oniguruma from "vscode-oniguruma";
@@ -8,15 +8,15 @@ import textmate from "vscode-textmate";
 
 const require = createRequire(import.meta.url);
 
-function readJson(path) {
-  return JSON.parse(readFileSync(path, "utf8"));
+function readJson(file) {
+  return JSON.parse(readFileSync(file, "utf8"));
 }
 
 function grammarFiles() {
   const rubyLspDir = inject("rubyLspGrammars");
   return {
-    "source.ruby": join(rubyLspDir, "ruby.cson.json"),
-    "rbs-comment.injection": join(rubyLspDir, "rbs.injection.json"),
+    "source.ruby": path.join(rubyLspDir, "ruby.cson.json"),
+    "rbs-comment.injection": path.join(rubyLspDir, "rbs.injection.json"),
     "rbs-inline.injection": new URL("../syntaxes/rbs-inline.injection.json", import.meta.url),
   };
 }
@@ -41,17 +41,19 @@ async function loadRuby() {
 const ruby = await loadRuby();
 
 function tokenize(source) {
-  return source.split("\n").reduce(
-    ({ tokens, stack }, line) => {
-      const result = ruby.tokenizeLine(line, stack);
-      const lineTokens = result.tokens.map((token) => ({
+  const tokens = [];
+  let stack = textmate.INITIAL;
+  for (const line of source.split("\n")) {
+    const result = ruby.tokenizeLine(line, stack);
+    tokens.push(
+      ...result.tokens.map((token) => ({
         text: line.slice(token.startIndex, token.endIndex),
         scopes: token.scopes,
-      }));
-      return { tokens: [...tokens, ...lineTokens], stack: result.ruleStack };
-    },
-    { tokens: [], stack: textmate.INITIAL },
-  ).tokens;
+      })),
+    );
+    stack = result.ruleStack;
+  }
+  return tokens;
 }
 
 function scopesOf(source, text) {

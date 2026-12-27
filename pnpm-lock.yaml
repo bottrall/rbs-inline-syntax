@@ -186,8 +186,8 @@ importers:
   .:
     devDependencies:
       '@bottrall/oxlint-config':
-        specifier: ^0.4.0
-        version: 0.4.0(oxfmt@0.83.0)(oxlint@1.98.0)
+        specifier: ^0.5.0
+        version: 0.5.0(oxfmt@0.83.0)(oxlint@1.98.0)
       '@vitest/coverage-v8':
         specifier: ^5.1.0
         version: 5.1.2(vitest@5.1.2)
@@ -284,13 +284,13 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@bottrall/oxlint-config@0.4.0':
-    resolution: {integrity: sha512-PMgS3Z+6tIG+otdMkcatxd/qr823jMuKhPGPsmW6yR+Wxzw+4eCf1vkpE7iAv5w4L7izEfOg8L8x749VShqODA==}
+  '@bottrall/oxlint-config@0.5.0':
+    resolution: {integrity: sha512-mgsnWkmdhReNWXYn3wAhohkNU1GSfIhIv+SJ6ncXmb2jHWGOtSj3M4SEe7MG54Jzkx4+8mWWE0k602GXH/mILQ==}
     peerDependencies:
       eslint-plugin-better-tailwindcss: ^4.11.0
       eslint-plugin-jest-dom: ^5.10.2
       eslint-plugin-testing-library: ^7.16.2
-      oxfmt: ~0.78.0 || ~0.80.0 || ~0.81.0 || ~0.82.0
+      oxfmt: ~0.78.0 || ~0.80.0 || ~0.81.0 || ~0.82.0 || ~0.83.0
       oxlint: ^1.96.0
     peerDependenciesMeta:
       eslint-plugin-better-tailwindcss:
@@ -2095,7 +2095,7 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@bottrall/oxlint-config@0.4.0(oxfmt@0.83.0)(oxlint@1.98.0)':
+  '@bottrall/oxlint-config@0.5.0(oxfmt@0.83.0)(oxlint@1.98.0)':
     dependencies:
       oxc-parser: 0.162.0
       oxfmt: 0.83.0
