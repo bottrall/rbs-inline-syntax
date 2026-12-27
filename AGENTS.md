@@ -6,28 +6,19 @@ A VS Code extension that highlights rbs-inline `# @rbs` and `# @dynamic` annotat
 
 Everything runs through its `bin/` script, never a tool directly (`pnpm`, `vitest`, `oxlint`, `oxfmt`).
 
-| Script                     | What it does                                                   |
-| -------------------------- | -------------------------------------------------------------- |
-| `bin/setup`                | Install dependencies on a fresh checkout                       |
-| `bin/test [paths]`         | Run the tests; pass files to run only those                    |
-| `bin/lint [--fix] [paths]` | Check lint and formatting; `--fix` fixes what it can           |
-| `bin/check`                | `bin/lint --fix`, `bin/test`: run before calling a change done |
-| `bin/ci`                   | Run exactly what CI runs, without fixes: run before pushing    |
+| Script                     | What it does                                                        |
+| -------------------------- | ------------------------------------------------------------------- |
+| `bin/setup`                | Install dependencies on a fresh checkout                            |
+| `bin/test [paths]`         | Run the tests; pass files to run only those                         |
+| `bin/lint [--fix] [paths]` | Check lint and formatting; `--fix` fixes what it can                |
+| `bin/check`                | `bin/lint --fix`, then `bin/test`: run before calling a change done |
+| `bin/ci`                   | Run exactly what CI runs, without fixes: run before pushing         |
 
-## Layout
+## Working in this repo
 
-- `syntaxes/rbs-inline.injection.json` is the extension: a TextMate grammar that `package.json`'s `contributes.grammars` injects into `source.ruby`. It only adds scopes, so it works alongside Ruby LSP. There is no JavaScript to ship.
-- Type tokens use the same scopes as Ruby LSP's `#:` signature highlighting (`*.rbs`), so both annotation styles look alike. Reuse those scopes rather than inventing new ones.
-- `test/grammar.test.js` tokenizes Ruby with `vscode-textmate` against Ruby LSP's own grammars. Every grammar change gets a test there.
-- `test/ruby-lsp.js` pins the Ruby LSP release those grammars come from (`rubyLspVersion`), downloads them once into `node_modules/.cache/`, and hands the directory to the tests. Its download and cache take `fetch` and the file system as parameters, so `test/ruby-lsp.test.js` drives them with fakes. Renovate bumps the pin through the custom manager in `renovate.json`.
-- `.vscodeignore` decides what goes into the `.vsix`: add every new development-only file to it.
-- The repo is plain JavaScript, with no TypeScript, so there's no `tsconfig.json` and no `bin/typecheck`.
-- Tests live in `test/`, since the source is `syntaxes/rbs-inline.injection.json`, which has no module for a test to sit beside. Coverage measures every `.js` file: vitest leaves out test files and its own config, which leaves `test/ruby-lsp.js`, held to 100% of branches per file by `test/ruby-lsp.test.js`.
-- `pnpm-workspace.yaml` denies `@vscode/vsce-sign`'s install script (`allowBuilds`): it only installs the signing binary for `vsce --signTool`, which isn't used.
-
-## Releasing
-
-release-please opens a release PR from the Conventional Commit PR titles on `main`; merging it tags the release. `.github/workflows/release.yml` then packages the `.vsix` with the locked `vsce` in an unprivileged job, publishes that file to the VS Code Marketplace and Open VSX from the `release` environment (OIDC trusted publishing, no stored tokens), and attaches it to the GitHub release. The trusted publishers are tied to the file name `release.yml` and the `release` environment, so never rename either. Never edit the version or `CHANGELOG.md` by hand (`oxfmt` ignores it).
+- Give type tokens the scopes Ruby LSP's `#:` signature highlighting uses (`*.rbs`), so both annotation styles look alike. Reuse those rather than inventing new ones.
+- Every grammar change gets a test in `test/grammar.test.js`.
+- Add every new development-only file to `.vscodeignore`, or it ships in the `.vsix`.
 
 ## Code style
 
@@ -36,11 +27,13 @@ release-please opens a release PR from the Conventional Commit PR titles on `mai
 - Write pure functions where possible; isolate side effects (I/O, DB, network) behind clear boundaries.
 - Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions.
 - Don't use thrown exceptions for control flow: return an explicit result type, or follow the pattern this repo already uses. Reserve `throw` for truly exceptional circumstances: programmer errors, unrecoverable state, framework-level boundaries.
-- Fit the code to the rule. When a lint rule fails, restructure the code until it passes. A config exemption is only for code the rule is genuinely wrong about: keep it narrow and rare, and put a comment beside it saying why.
+- Fit the code to the rule. When a lint rule fails, restructure the code until it passes. A config exemption is only for code the rule is genuinely wrong about: keep it narrow and rare.
 
 ### Dependency injection
 
-Don't construct or reach for collaborators inside a function or class: accept them as constructor or function parameters, typed as the **smallest interface** that captures what the function actually uses (`Emailer` with a `send` method, not `SendgridEmailService` with its 40-method API). Wire concrete implementations at the **application edge**: `main`, the entry point, a composition root. Take the field you read, not the record that holds it.
+Don't construct or reach for collaborators in a function or class body: accept them as constructor or function parameters, typed as the **smallest interface** that captures what the function actually uses (`Emailer` with a `send` method, not `SendgridEmailService` with its 40-method API). Wire concrete implementations in a parameter's default value, or at the **application edge**: `main`, the entry point, a composition root. Take the field you read, not the record that holds it.
+
+A default builds the real collaborator (`fetchUrl = fetch`) or reads the setting (`origin = process.env.ORIGIN`), so only a test with a fake has to pass one. Each call that uses a default builds a new instance, so when callers must share one, build it at the edge and pass it in.
 
 **Smell:** a long parameter list is a sign the unit does too much. Treat it as a question, not a limit: when you add a parameter to a list that's already long, or meet one, work out why it grew. Usually some parameters are only passed through to another call, different parts of the body use different groups of them, or callers always pass some together. Fix the cause: split the unit by responsibility, pass the collaborator that owns the passed-through values, or, if callers already treat a group as one thing, name it as a real concept. Never hide the count in an options object that exists only to carry the parameters.
 
